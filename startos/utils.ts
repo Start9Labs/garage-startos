@@ -9,7 +9,7 @@ export const adminPort = 3903
 export const randomToken = () =>
   utils.getDefaultString({ charset: 'a-z,A-Z,0-9', len: 32 })
 
-export const garageEnv = { GARAGE_CONFIG_FILE: '/data/garage.toml' }
+export const garageEnv = { GARAGE_CONFIG_FILE: '/config/garage.toml' }
 export const garageHealthUrl = `http://127.0.0.1:${adminPort}/health`
 
 export const garageImageId = { imageId: 'garage' } as const
@@ -22,14 +22,20 @@ export const garageMounts = sdk.Mounts.of()
     readonly: false,
   })
   .mountVolume({
-    volumeId: 'main',
+    volumeId: 'config',
+    subpath: null,
+    mountpoint: '/config',
+    readonly: true,
+  })
+  .mountVolume({
+    volumeId: 'config',
     subpath: 'passwd',
     mountpoint: '/etc/passwd',
     readonly: true,
     type: 'file',
   })
   .mountVolume({
-    volumeId: 'main',
+    volumeId: 'config',
     subpath: 'group',
     mountpoint: '/etc/group',
     readonly: true,
