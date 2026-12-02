@@ -48,13 +48,14 @@ Two further subcontainers exist from the same image: `garage-init-sub`, which ru
 
 ## Volume and Data Layout
 
-One volume, and the layout includes two files that are not Garage's.
+Two volumes: Garage's data, and the package-written files Garage only reads.
 
-| Volume | Mount Point | Purpose                                                                                    |
-| ------ | ----------- | ------------------------------------------------------------------------------------------ |
-| `main` | `/data`     | `garage.toml`, the LMDB metadata database (`metadata/`), and the object blocks (`blocks/`) |
+| Volume   | Mount Point           | Purpose                                                                    |
+| -------- | --------------------- | -------------------------------------------------------------------------- |
+| `main`   | `/data`               | The LMDB metadata database (`metadata/`) and the object blocks (`blocks/`) |
+| `config` | `/config` (read-only) | `garage.toml`, plus `passwd` and `group`                                   |
 
-The volume additionally supplies `/etc/passwd` and `/etc/group` as **individual read-only file mounts**, written by init. The upstream image is built from scratch and ships neither, which Garage needs in order to resolve the user it runs as.
+The `config` volume additionally supplies `/etc/passwd` and `/etc/group` as **individual read-only file mounts**, written by init. The upstream image is built from scratch and ships neither, which Garage needs in order to resolve the user it runs as.
 
 ## File Models
 
@@ -177,7 +178,7 @@ It probes Garage's own health endpoint rather than only the port, so a pass mean
 
 ## Backups and Restore
 
-The `main` volume is copied wholesale — `sdk.Backups.ofVolumes('main')`. No dump step and nothing excluded.
+Both volumes are copied wholesale — `sdk.Backups.ofVolumes('main', 'config')`. No dump step and nothing excluded.
 
 - **Included:** every stored object, the metadata database, the cluster layout, `garage.toml` with the RPC secret, admin token and metrics token, and the account files.
 - **Restore:** complete, and no re-bootstrap happens — the layout is part of the backup, so the install-time bootstrap does not run again and the admin-token task is not raised. Buckets, keys, and grants all come back.
@@ -210,10 +211,11 @@ subcontainers:
   - garage-action-sub # temporary; every action's CLI
 volumes:
   main: /data
+  config: /config # read-only
 file_models:
-  - /data/garage.toml
-  - /data/passwd # mounted read-only at /etc/passwd
-  - /data/group # mounted read-only at /etc/group
+  - /config/garage.toml
+  - /config/passwd # mounted read-only at /etc/passwd
+  - /config/group # mounted read-only at /etc/group
 startos_managed_env_vars:
   - GARAGE_CONFIG_FILE
 dependencies: []

@@ -41,6 +41,6 @@ export const shape = z.looseObject({
 })
 
 export const garageToml = FileHelper.toml(
-  { base: sdk.volumes.main, subpath: 'garage.toml' },
+  { base: sdk.volumes.config, subpath: 'garage.toml' },
   shape,
 )

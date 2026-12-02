@@ -10,7 +10,7 @@ export const manifest = setupManifest({
   marketingUrl: 'https://garagehq.deuxfleurs.fr/',
   donationUrl: null,
   description: { short, long },
-  volumes: ['main'],
+  volumes: ['main', 'config'],
   images: {
     garage: {
       source: {
