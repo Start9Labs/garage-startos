@@ -16,26 +16,26 @@ export const garageImageId = { imageId: 'garage' } as const
 
 export const garageMounts = sdk.Mounts.of()
   .mountVolume({
-    volumeId: 'main',
+    volume: sdk.volumes.main,
     subpath: null,
     mountpoint: '/data',
     readonly: false,
   })
   .mountVolume({
-    volumeId: 'config',
+    volume: sdk.volumes.config,
     subpath: null,
     mountpoint: '/config',
     readonly: true,
   })
   .mountVolume({
-    volumeId: 'config',
+    volume: sdk.volumes.config,
     subpath: 'passwd',
     mountpoint: '/etc/passwd',
     readonly: true,
     type: 'file',
   })
   .mountVolume({
-    volumeId: 'config',
+    volume: sdk.volumes.config,
     subpath: 'group',
     mountpoint: '/etc/group',
     readonly: true,

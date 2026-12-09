@@ -178,7 +178,7 @@ It probes Garage's own health endpoint rather than only the port, so a pass mean
 
 ## Backups and Restore
 
-Both volumes are copied wholesale — `sdk.Backups.ofVolumes('main', 'config')`. No dump step and nothing excluded.
+Both volumes are copied — `sdk.Backups.ofVolumes('main', 'config')`, with no dump step. The only exclusion is any `*.unparseable-*` copy the SDK sets aside of a config file it could not parse.
 
 - **Included:** every stored object, the metadata database, the cluster layout, `garage.toml` with the RPC secret, admin token and metrics token, and the account files.
 - **Restore:** complete, and no re-bootstrap happens — the layout is part of the backup, so the install-time bootstrap does not run again and the admin-token task is not raised. Buckets, keys, and grants all come back.
